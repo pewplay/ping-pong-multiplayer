@@ -1,59 +1,67 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Ping Pong Multiplayer",
-  "description": "Link two screens with a six-letter code and play ping pong as the ball flies from one device to the other. Free online pong in your browser.",
-  "about": "Ping Pong Multiplayer turns two screens into one long table. Open the game on two devices, choose which one is the left screen and which one is the right, and connect them by typing a six-letter code. The ball then travels across both screens, leaving one device and appearing on the other.\n\nEach player controls a paddle on their own screen by moving the mouse or dragging a finger. Where the ball hits your paddle decides its angle, and every return makes it a little faster until someone misses and the rally starts again.\n\nIt is a fun party trick for two friends sitting side by side, whether you use two phones, two laptops or a phone and a tablet. The clean black and white look keeps the focus on quick reflexes.",
-  "howToPlay": "Open the game on two devices, press Start and Begin, then pick Left on one screen and Right on the other. Type the code shown on the left screen into the right screen to connect them. Move your paddle to send the ball back; if it gets past you, your opponent scores a point.",
+  "description": "Fast ping pong in your browser: return the ball, aim with the edge of your paddle and win to 7. Play the computer, a friend on one screen, or online.",
+  "about": "Ping Pong Multiplayer is a quick, clean table tennis game seen from above. Each player guards one end of a blue table and slides a paddle along the baseline. Every return makes the ball a little faster, and where it touches your paddle decides the angle: hit it with the edge to send it flying toward the side lines. Miss it and your rival scores. The first to seven points wins.\n\nAgainst the computer you choose Easy, Normal or Hard: stronger opponents move faster and read the ball's bounces better. In 2 players mode two people share one phone, tablet or keyboard, each sliding the paddle on their own side, with full multi-touch.\n\nPlay online to face a friend with a six-letter match code, or pick Quick match to meet another player. The table turns so your paddle is always at your end, the connection goes directly between the two devices when possible, and there is no chat — just ping pong. On wide screens the table lies sideways; on phones it stands upright.",
+  "howToPlay": "Slide your paddle along your end of the table and send the ball back past the net. The ball bounces off the side lines and speeds up after every return. Hit it near the edge of the paddle for a sharp angle, in the middle for a straight shot. If the ball gets past your paddle, your rival scores. First to 7 points wins.",
   "controls": [
     {
-      "input": "Mouse",
-      "action": "Move your paddle up and down"
+      "input": "Mouse / touch",
+      "action": "Slide your paddle"
     },
     {
-      "input": "Touch / Drag",
-      "action": "Move your paddle on phones and tablets"
+      "input": "Arrow keys",
+      "action": "Move your paddle (left or bottom player)"
     },
     {
-      "input": "Click / Tap",
-      "action": "Choose menu options"
+      "input": "W S / A D",
+      "action": "Move the second paddle in 2 players mode"
     },
     {
-      "input": "Keyboard",
-      "action": "Type the connection code on the right screen"
+      "input": "Two fingers",
+      "action": "2 players on one touch screen, one finger per side"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
     }
   ],
   "tips": [
-    "Place the two devices side by side, left screen on the left, so the ball appears to fly straight across.",
-    "Hit the ball with the edge of your paddle to send it at a steep angle that is harder to return.",
-    "The ball speeds up after every hit, so move back toward the middle after each return.",
-    "Turn your phones sideways: the game is designed for landscape screens."
+    "Hit the ball with the edge of your paddle: the steep angle bounces off the side line and is hard to reach.",
+    "After each return, slide back toward the middle of your end.",
+    "Rallies get faster with every hit, so keep your moves short and early.",
+    "Against Hard, mix straight shots with sharp angles so the computer cannot settle."
   ],
   "faq": [
     {
       "question": "Is Ping Pong Multiplayer free to play?",
-      "answer": "Yes. It is completely free and runs in your browser with no download or sign-up."
+      "answer": "Yes. It is completely free and runs in your browser, with no download or sign-up."
     },
     {
-      "question": "Can I play on a phone or tablet?",
-      "answer": "Yes, each player moves the paddle by dragging a finger. Phones work best held in landscape, and both devices need an internet connection."
+      "question": "Can I play ping pong online?",
+      "answer": "Yes. Choose Play online, then create a match and share the code with a friend, join with a friend's code, or pick Quick match to play someone else who is waiting. There is no chat."
     },
     {
       "question": "Can two people play on the same device?",
-      "answer": "No. The game needs two screens, one for each player, connected with the code shown on the left screen. There is no computer opponent."
+      "answer": "Yes. In 2 players mode each player slides the paddle on their own side: one finger each on a touch screen, or arrow keys and W S / A D on a keyboard."
+    },
+    {
+      "question": "Can I play against the computer?",
+      "answer": "Yes. Pick Easy, Normal or Hard on the start screen. Your wins and losses are saved for each level."
     }
   ],
   "category": "Sports",
   "tags": [
-    "pong",
     "ping pong",
     "table tennis",
+    "pong",
     "two player",
-    "multiplayer",
-    "online"
+    "sports",
+    "multiplayer"
   ],
   "author": "PewPlay",
-  "playMode": "MultiPlayer",
-  "orientation": "landscape",
+  "playMode": "Both",
+  "orientation": "any",
   "cover": "cover.png",
   "screenshots": [
     "screenshots/1.png",

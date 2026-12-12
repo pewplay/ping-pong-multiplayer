@@ -1,32 +1,84 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0f">
   <title>Ping Pong Multiplayer</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <meta http-equiv="pragma" content="no-cache" />
-
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase.js"></script>
-  <link href="https://fonts.googleapis.com/css?family=Oswald" rel="stylesheet">
 </head>
-
 <body>
-  
-  <!-- partial:index.partial.html -->
-  <div id="container" style="overflow: hidden; position: fixed; height: 100vh; width: 100vw;">
+  <main id="app">
+    <canvas id="game" aria-label="Ping pong table"></canvas>
 
-
-    <div id="replace">
-      <div class="title">PING-PONG MULTIPLAYER</div>
-      <div class="button" id="start" onclick="info()">START</div>
+    <div class="topbar">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
     </div>
-  </div>
-  <!-- partial -->
-  <script src="script.js"></script>
 
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#2f6fb3"/><rect x="8" y="25" width="36" height="2.5" fill="#fff"/><rect x="25" y="8" width="2" height="36" fill="#fff" opacity=".55"/><rect x="14" y="40" width="18" height="5" rx="2.5" fill="#14a39a"/><rect x="22" y="7" width="18" height="5" rx="2.5" fill="#ef5b3a"/><circle cx="33" cy="31" r="4" fill="#fff"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Ping Pong</h1>
+            <p class="pp-start-lead">Return the ball, aim with the edge of your paddle and score. First to 7 wins.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect x="10" y="8" width="140" height="74" rx="10" fill="#2f6fb3"/><rect x="79" y="8" width="2.5" height="74" fill="#fff"/><rect x="10" y="44" width="140" height="1.5" fill="#fff" opacity=".5"/><rect x="16" y="30" width="6" height="26" rx="3" fill="#14a39a"/><rect x="138" y="38" width="6" height="26" rx="3" fill="#ef5b3a"/><circle cx="104" cy="34" r="5" fill="#fff"/><rect x="104" y="12" width="30" height="16" rx="8" fill="#161622"/><text x="119" y="23.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <h2 class="pp-mode-title">vs Computer</h2>
+            <p class="pp-mode-text">Pick a level and play against the CPU.</p>
+            <div class="pp-seg" role="group" aria-label="Computer level">
+              <button class="seg-btn" type="button" data-level="0">Easy</button>
+              <button class="seg-btn" type="button" data-level="1">Normal</button>
+              <button class="seg-btn" type="button" data-level="2">Hard</button>
+            </div>
+            <button id="btn-cpu" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect x="10" y="8" width="140" height="74" rx="10" fill="#2f6fb3"/><rect x="79" y="8" width="2.5" height="74" fill="#fff"/><rect x="10" y="44" width="140" height="1.5" fill="#fff" opacity=".5"/><rect x="16" y="22" width="6" height="26" rx="3" fill="#14a39a"/><rect x="138" y="42" width="6" height="26" rx="3" fill="#ef5b3a"/><circle cx="56" cy="52" r="5" fill="#fff"/><circle cx="40" cy="68" r="8" fill="#161622"/><text x="40" y="71.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">1</text><circle cx="120" cy="22" r="8" fill="#161622"/><text x="120" y="25.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">2</text></svg>
+            <h2 class="pp-mode-title">2 players</h2>
+            <p class="pp-mode-text">One screen, one side each. Two fingers, or arrows and W S / A D.</p>
+            <button id="btn-duo" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" viewBox="0 0 160 90" aria-hidden="true"><rect x="10" y="8" width="140" height="74" rx="10" fill="#2f6fb3"/><rect x="79" y="8" width="2.5" height="74" fill="#fff"/><rect x="10" y="44" width="140" height="1.5" fill="#fff" opacity=".5"/><rect x="16" y="34" width="6" height="26" rx="3" fill="#14a39a"/><rect x="138" y="30" width="6" height="26" rx="3" fill="#ef5b3a"/><circle cx="58" cy="60" r="5" fill="#fff"/><path d="M66 26a20 20 0 0 1 28 0M71 31a12 12 0 0 1 18 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+            <h2 class="pp-mode-title">Online</h2>
+            <p class="pp-mode-text">Play a friend with a code, or join a quick match.</p>
+            <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
 
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#2f6fb3"/><rect x="8" y="25" width="36" height="2.5" fill="#fff"/><rect x="25" y="8" width="2" height="36" fill="#fff" opacity=".55"/><rect x="14" y="40" width="18" height="5" rx="2.5" fill="#14a39a"/><rect x="22" y="7" width="18" height="5" rx="2.5" fill="#ef5b3a"/><circle cx="33" cy="31" r="4" fill="#fff"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Ping Pong</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="multiplayer/firebase-config.js"></script>
+  <script src="multiplayer/pewplay-mp.js"></script>
+  <script src="multiplayer/pewplay-lobby.js"></script>
+  <script src="game.js"></script>
 </body>
-
 </html>
