@@ -1,29 +1,210 @@
-/* Ping Pong Multiplayer by PewPlay */
+/* Ping Pong Multiplayer by PewPlay — zero-bar HUD in the game's own
+   colours: warm club cream, deep blue table, teal vs coral paddles.
+   Mode top-left, big scoreboard top-centre, red fullscreen + pause/sound
+   top-right, mini ping bottom-left (online only). Panels barely rounded,
+   never pills. The paddle is dragged directly: no touch buttons. */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+:root {
+  --tt-teal: #0e9488;
+  --tt-coral: #ef5b3a;
+  --tt-blue: #2f6fb3;
+  --tt-blue-dark: #245a96;
+  --tt-cream: #f6ecd9;
+  --tt-panel: rgba(255, 251, 242, .95);
+  --tt-ink: #1d2b3a;
+  --tt-muted: #63707d;
+  --tt-border: rgba(29, 43, 58, .16);
+  --pp-accent: #2f6fb3;
+  --pp-accent-hover: #245a96;
+  --pp-accent-soft: rgba(47, 111, 179, .14);
+}
+:root[data-theme="dark"] {
+  --tt-panel: rgba(18, 38, 56, .93);
+  --tt-ink: #f2f6fa;
+  --tt-muted: #a9bccd;
+  --tt-border: rgba(242, 246, 250, .18);
+}
+
 html, body {
-  width: 100%;
-  height: 100%;
-  height: 100dvh;
+  width: 100%; height: 100%; height: 100dvh;
   overflow: hidden;
-  background: var(--pp-bg);
+  background: var(--tt-cream);
   color: var(--pp-text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   touch-action: none;
-  -webkit-user-select: none;
-  user-select: none;
+  -webkit-user-select: none; user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-
 #app { position: relative; width: 100%; height: 100%; }
-#game { display: block; width: 100%; height: 100%; touch-action: none; }
+#game { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.hidden { display: none !important; }
 
+/* top-right: fullscreen (red) + pause + sound, always reachable */
 .topbar {
   position: absolute;
-  top: calc(16px + env(safe-area-inset-top));     /* lontano dall'angolo arrotondato del telefono */
-  right: calc(24px + env(safe-area-inset-right));
-  display: flex;
-  gap: 8px;
-  z-index: 4;
+  top: calc(18px + env(safe-area-inset-top));
+  right: calc(22px + env(safe-area-inset-right));
+  display: flex; gap: 8px; z-index: 30;
 }
-#overlay { z-index: 6; }
+.topbar .pp-iconbtn {
+  width: 46px; height: 46px; border-radius: 9px;
+  border: 1px solid var(--tt-border);
+  background: var(--tt-panel); color: var(--tt-ink);
+  box-shadow: 0 3px 12px rgba(29, 43, 58, .18);
+}
+#btn-fullscreen { background: #d93a22; border-color: transparent; color: #fff; }
+#btn-fullscreen:hover { background: #c22f1a; }
+#btn-fullscreen svg path { stroke: #fff; fill: none; }
+
+/* mode panel, top-left */
+#hud-mode {
+  position: absolute;
+  top: calc(18px + env(safe-area-inset-top));
+  left: calc(22px + env(safe-area-inset-left));
+  z-index: 5; padding: 10px 14px 9px; max-width: 240px;
+  background: var(--tt-panel);
+  border: 1px solid var(--tt-border); border-radius: 8px;
+  box-shadow: 0 3px 12px rgba(29, 43, 58, .16);
+  color: var(--tt-ink); pointer-events: none;
+}
+#hud-mode .mode-name { font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
+#hud-mode .mode-sub { margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--tt-muted); }
+
+/* scoreboard, top-centre, big */
+#scoreboard {
+  position: absolute;
+  top: calc(18px + env(safe-area-inset-top));
+  left: 50%; transform: translateX(-50%);
+  z-index: 5; display: flex; align-items: stretch;
+  min-width: 340px;
+  background: var(--tt-panel);
+  border: 1px solid var(--tt-border); border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(29, 43, 58, .2);
+  color: var(--tt-ink); overflow: hidden; pointer-events: none;
+}
+.sb-side { flex: 1; padding: 8px 16px 7px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.sb-side.left { box-shadow: inset 0 5px 0 var(--tt-teal); }
+.sb-side.right { box-shadow: inset 0 5px 0 var(--tt-coral); }
+.sb-name { font-size: 15px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+.sb-score { font-size: 40px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.sb-mid {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 8px 12px; min-width: 104px;
+  border-left: 1px solid var(--tt-border); border-right: 1px solid var(--tt-border);
+  font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--tt-muted);
+  text-align: center; white-space: nowrap;
+}
+.sb-mid .sb-note { font-size: 12px; letter-spacing: 0; color: var(--tt-ink); min-height: 15px; }
+
+/* mini ping, bottom-left, online only */
+#ping {
+  position: absolute;
+  left: calc(20px + env(safe-area-inset-left));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 5; padding: 3px 8px; border-radius: 6px;
+  background: rgba(18, 38, 56, .45);
+  color: rgba(255, 255, 255, .92);
+  font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+#ping .dot { color: #35d07f; }
+#ping.warn .dot { color: #f2b632; }
+#ping.bad .dot { color: #ff6b5e; }
+
+/* menu: club cream + table blue, generous margins */
+.pp-start {
+  background: linear-gradient(180deg, #f8efdc 0%, #f3e6cb 58%, #e7d3ac 58.5%, #d9bd8a 100%);
+  padding: max(34px, env(safe-area-inset-top)) clamp(28px, 6vw, 72px) max(30px, env(safe-area-inset-bottom));
+}
+:root[data-theme="dark"] .pp-start {
+  background: linear-gradient(180deg, #10283e 0%, #16334d 58%, #5d4630 58.5%, #4a3826 100%);
+}
+.pp-start-inner { width: min(980px, 100%); gap: 26px; }
+.pp-start-head { gap: 18px; }
+.pp-start-title { color: #1d2b3a; }
+:root[data-theme="dark"] .pp-start-title { color: #f2f6fa; }
+.pp-start-lead { color: #4c5a68; font-size: 16px; max-width: 680px; }
+:root[data-theme="dark"] .pp-start-lead { color: #b7c9d8; }
+.pp-modes { gap: 18px; }
+.pp-mode {
+  padding: 18px; gap: 12px; border-radius: 12px;
+  background: rgba(255, 251, 242, .97);
+  border: 1px solid rgba(29, 43, 58, .14);
+  box-shadow: 0 10px 28px rgba(29, 43, 58, .18);
+  color: #1d2b3a;
+}
+:root[data-theme="dark"] .pp-mode { background: rgba(18, 38, 56, .95); color: #f2f6fa; border-color: rgba(242,246,250,.16); }
+.pp-mode-art { border-radius: 9px; }
+.pp-mode-text { color: #63707d; font-size: 14px; }
+:root[data-theme="dark"] .pp-mode-text { color: #a9bccd; }
+.pp-seg { background: rgba(47, 111, 179, .12); border-radius: 9px; }
+.pp-seg button { border-radius: 7px; color: #63707d; }
+.pp-seg button[aria-pressed="true"] { background: #fff; color: #1d2b3a; box-shadow: 0 1px 4px rgba(29,43,58,.22); }
+:root[data-theme="dark"] .pp-seg button { color: #a9bccd; }
+:root[data-theme="dark"] .pp-seg button[aria-pressed="true"] { background: #2f6fb3; color: #fff; }
+.pp-btn { border-radius: 9px; }
+.pp-btn.primary { background: var(--tt-blue); }
+.pp-btn.primary:hover { background: var(--tt-blue-dark); }
+.pp-start-foot { color: #4c5a68; font-weight: 700; }
+:root[data-theme="dark"] .pp-start-foot { color: #b7c9d8; }
+
+/* pause / end panel + online lobby: club colours, no violet */
+.pp-panel { border-radius: 12px; background: rgba(255, 251, 242, .97); color: #1d2b3a; border-color: rgba(29,43,58,.14); }
+:root[data-theme="dark"] .pp-panel { background: rgba(18, 38, 56, .97); color: #f2f6fa; }
+.pp-eyebrow { color: var(--tt-blue); }
+.pp-text { color: #63707d; }
+:root[data-theme="dark"] .pp-text { color: #a9bccd; }
+.pp-panel .pp-btn:not(.primary) { background: rgba(47,111,179,.1); border-color: rgba(29,43,58,.16); color: inherit; }
+.ppl-box { border-radius: 12px !important; background: rgba(255,251,242,.97) !important; color: #1d2b3a !important; }
+.ppl-btn { border-radius: 9px !important; }
+.ppl-btn.primary { background: var(--tt-blue) !important; }
+.ppl-btn.primary:hover { background: var(--tt-blue-dark) !important; }
+.ppl-btn:hover { border-color: rgba(47,111,179,.5) !important; }
+.ppl-btn:focus-visible { outline-color: rgba(47,111,179,.6) !important; }
+.ppl-input:focus { outline-color: var(--tt-blue) !important; }
+.ppl-spin { border-top-color: var(--tt-blue) !important; }
+.ppl-eyebrow { color: var(--tt-blue) !important; }
+
+/* phone landscape: three cards in a row, all visible, no scroll */
+@media (max-height: 520px) and (min-width: 561px) {
+  .pp-start { padding: max(14px, env(safe-area-inset-top)) clamp(36px, 7vw, 64px) max(12px, env(safe-area-inset-bottom)); }
+  .pp-start-inner { gap: 10px; }
+  .pp-start-head .pp-icon { width: 40px; height: 40px; }
+  .pp-start-title { font-size: 24px; }
+  .pp-start-lead { font-size: 13px; line-height: 1.35; }
+  .pp-modes { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .pp-mode { padding: 12px 14px; gap: 7px; }
+  .pp-mode-art { height: 46px; width: 100%; }
+  .pp-mode-text { font-size: 12.5px; }
+  .pp-mode .pp-btn { min-height: 42px; }
+  .pp-start-foot { min-height: 0; font-size: 13px; }
+  #hud-mode { padding: 7px 11px 6px; max-width: 190px; }
+  #hud-mode .mode-name { font-size: 14px; }
+  #hud-mode .mode-sub { display: none; }
+  #scoreboard { min-width: 300px; }
+  .sb-score { font-size: 26px; }
+  .sb-name { font-size: 13px; }
+  .sb-side { padding: 6px 12px 5px; }
+  .topbar .pp-iconbtn { width: 42px; height: 42px; }
+}
+
+/* phone portrait: menu stacked, HUD in two rows, nothing overlapping */
+@media (max-width: 640px) {
+  .pp-start { padding: max(26px, env(safe-area-inset-top)) 26px max(24px, env(safe-area-inset-bottom)); }
+  .pp-start-inner { gap: 18px; }
+  .pp-modes { grid-template-columns: 1fr; gap: 14px; }
+  .pp-modes > .pp-mode:first-child { grid-column: auto; }
+  .pp-mode { padding: 16px; gap: 9px; }
+  .pp-mode-art { display: none; }
+  #hud-mode { top: calc(14px + env(safe-area-inset-top)); left: calc(16px + env(safe-area-inset-left)); padding: 7px 11px 6px; max-width: 180px; }
+  #hud-mode .mode-name { font-size: 14px; }
+  #hud-mode .mode-sub { display: none; }
+  .topbar { top: calc(14px + env(safe-area-inset-top)); right: calc(16px + env(safe-area-inset-right)); }
+  .topbar .pp-iconbtn { width: 42px; height: 42px; }
+  #scoreboard { top: calc(66px + env(safe-area-inset-top)); min-width: min(330px, calc(100vw - 32px)); }
+  .sb-score { font-size: 32px; }
+  .sb-name { font-size: 13px; }
+  .sb-side { padding: 6px 12px 5px; }
+  .sb-mid { padding: 6px 8px; font-size: 10px; min-width: 88px; }
+}
