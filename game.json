@@ -2,12 +2,12 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Ping Pong Multiplayer",
   "description": "Fast ping pong in your browser: return the ball, aim with the edge of your paddle and win to 7. Play the computer, a friend on one screen, or online.",
-  "about": "Ping Pong Multiplayer is a quick, clean table tennis game seen from above. Each player guards one end of a blue table and slides a paddle along the baseline. Every return makes the ball a little faster, and where it touches your paddle decides the angle: hit it with the edge to send it flying toward the side lines. Miss it and your rival scores. The first to seven points wins.\n\nAgainst the computer you choose Easy, Normal or Hard: stronger opponents move faster and read the ball's bounces better. In 2 players mode two people share one phone, tablet or keyboard, each sliding the paddle on their own side, with full multi-touch.\n\nPlay online to face a friend with a six-letter match code, or pick Quick match to meet another player. The table turns so your paddle is always at your end, the connection goes directly between the two devices when possible, and there is no chat — just ping pong. On wide screens the table lies sideways; on phones it stands upright.",
-  "howToPlay": "Slide your paddle along your end of the table and send the ball back past the net. The ball bounces off the side lines and speeds up after every return. Hit it near the edge of the paddle for a sharp angle, in the middle for a straight shot. If the ball gets past your paddle, your rival scores. First to 7 points wins.",
+  "about": "Ping Pong Multiplayer is a quick, clean table tennis game seen from above in a warm little club: cream walls, a wooden floor and a deep blue table. Each player guards one end and slides a paddle along the baseline — teal for you, coral for your rival. Every return makes the ball a little faster, and where it touches your paddle decides the angle: hit it with the edge to send it flying toward the side lines. Miss it and your rival scores. The first to seven points wins, with the score big at the top of the screen and faint numbers painted on each half of the table.\n\nAgainst the computer you choose Easy, Normal or Hard: stronger opponents move faster and read the ball's bounces better. In 2 players mode two people share one phone, tablet or keyboard, each sliding the paddle on their own end, with full multi-touch. There are no on-screen buttons to hunt for: drag anywhere and your paddle is under your finger.\n\nPlay online to face a friend with a six-letter match code, or pick Quick match to meet another player. The table turns so your paddle is always at your end, the connection goes directly between the two devices when possible, a small ping readout sits in the bottom-left corner, and there is no chat — just ping pong. On wide screens the table lies sideways; on phones it stands upright. The red button at the top right switches to fullscreen, also from the menu.",
+  "howToPlay": "Drag anywhere to slide your paddle along your end of the table and send the ball back past the net. The ball bounces off the side lines and speeds up after every return. Hit it near the edge of the paddle for a sharp angle, in the middle for a straight shot. If the ball gets past your paddle, your rival scores. First to 7 points wins.",
   "controls": [
     {
-      "input": "Mouse / touch",
-      "action": "Slide your paddle"
+      "input": "Mouse / touch drag",
+      "action": "Slide your paddle (drag anywhere)"
     },
     {
       "input": "Arrow keys",
@@ -19,18 +19,23 @@
     },
     {
       "input": "Two fingers",
-      "action": "2 players on one touch screen, one finger per side"
+      "action": "2 players on one touch screen, one finger per end"
+    },
+    {
+      "input": "Red button (top right)",
+      "action": "Fullscreen on or off, also from the menu"
     },
     {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (Esc leaves fullscreen first)"
     }
   ],
   "tips": [
     "Hit the ball with the edge of your paddle: the steep angle bounces off the side line and is hard to reach.",
     "After each return, slide back toward the middle of your end.",
     "Rallies get faster with every hit, so keep your moves short and early.",
-    "Against Hard, mix straight shots with sharp angles so the computer cannot settle."
+    "Against Hard, mix straight shots with sharp angles so the computer cannot settle.",
+    "Online, keep an eye on the small ping readout in the bottom-left corner."
   ],
   "faq": [
     {
@@ -39,15 +44,19 @@
     },
     {
       "question": "Can I play ping pong online?",
-      "answer": "Yes. Choose Play online, then create a match and share the code with a friend, join with a friend's code, or pick Quick match to play someone else who is waiting. There is no chat."
+      "answer": "Yes. Choose Play online, then create a match and share the code with a friend, join with a friend's code, or pick Quick match to play someone else who is waiting. A small ping readout sits in the bottom-left corner. There is no chat."
     },
     {
       "question": "Can two people play on the same device?",
-      "answer": "Yes. In 2 players mode each player slides the paddle on their own side: one finger each on a touch screen, or arrow keys and W S / A D on a keyboard."
+      "answer": "Yes. In 2 players mode each player slides the paddle on their own end: one finger each on a touch screen, or arrow keys and W S / A D on a keyboard."
     },
     {
       "question": "Can I play against the computer?",
       "answer": "Yes. Pick Easy, Normal or Hard on the start screen. Your wins and losses are saved for each level."
+    },
+    {
+      "question": "Can I play fullscreen?",
+      "answer": "Yes. Tap the red button at the top right, in the menu or during a match. Esc leaves fullscreen without pausing."
     }
   ],
   "category": "Sports",

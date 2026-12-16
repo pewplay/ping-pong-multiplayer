@@ -1,4 +1,6 @@
 // Ping Pong Multiplayer — PewPlay
+// Zero-bar club look: mode top-left, big scoreboard top-centre, red
+// fullscreen + pause/sound top-right, mini ping bottom-left (online only).
 // Table 500×800 seen from above (turned sideways on wide screens). Against the computer,
 // two players on one screen (multi-touch / two keyboards) or online with the PewPlay module.
 // Online in tempo reale (regola 4a): multiplayer/pewplay-net.js per n+t, età vera dei messaggi,
@@ -28,8 +30,8 @@
   };
   // colori che cambiano con il tema del sito (chiaro / scuro)
   const THEMES = {
-    dark: { bg: '#0a0a0f', frame: '#1c1c27', table: '#245a96', tableDark: '#1f4f85', net: '#e9eef7', text: '#f2f2f7', muted: '#a1a1b3', shadow: 'rgba(0,0,0,.35)' },
-    light: { bg: '#f7f7fa', frame: '#dedde6', table: '#2f6fb3', tableDark: '#2a64a2', net: '#ffffff', text: '#161622', muted: '#5f5f73', shadow: 'rgba(20,20,60,.22)' },
+    dark: { bg: '#10283e', wall: '#16334d', floor: '#4a3826', frame: '#6b4a2c', table: '#245a96', tableDark: '#1f4f85', net: '#e9eef7', text: '#f2f6fa', muted: '#a9bccd', shadow: 'rgba(0,0,0,.4)' },
+    light: { bg: '#f6ecd9', wall: '#f8efdc', floor: '#d9bd8a', frame: '#8a6238', table: '#2f6fb3', tableDark: '#2a64a2', net: '#ffffff', text: '#1d2b3a', muted: '#63707d', shadow: 'rgba(60,40,10,.28)' },
   };
   function applyTheme() {
     const t = (window.PewPlayTheme && window.PewPlayTheme.get()) || 'dark';
@@ -51,7 +53,11 @@
   const overlay = $('overlay'), ovTitle = $('ov-title'), ovText = $('ov-text');
   const startEl = $('start'), recordEl = $('record');
   const ovPrimary = $('ov-primary'), ovSecondary = $('ov-secondary');
-  const btnPause = $('btn-pause'), btnSound = $('btn-sound');
+  const btnPause = $('btn-pause'), btnSound = $('btn-sound'), btnFs = $('btn-fullscreen');
+  const hudMode = $('hud-mode'), hudModeName = $('hud-mode-name'), hudModeSub = $('hud-mode-sub');
+  const scoreEl = $('scoreboard'), pingEl = $('ping'), pingMs = $('ping-ms');
+  const sbNameL = $('sb-name-l'), sbNameR = $('sb-name-r');
+  const sbScoreL = $('sb-score-l'), sbScoreR = $('sb-score-r'), sbNote = $('sb-note');
   const segBtns = Array.from(document.querySelectorAll('.seg-btn'));
   function paintLevel() { segBtns.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.level) === level))); }
 
@@ -207,13 +213,6 @@
     SAFE = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
     d.remove();
   }
-  function hudLines() {
-    const nm = names();
-    ctx.font = '800 15px system-ui, sans-serif';
-    const a = ctx.measureText(nm[0] + '  0').width, b = ctx.measureText(nm[1] + '  0').width;
-    ctx.font = '700 12px system-ui, sans-serif';
-    return { a, b, ping: mode === 'online' ? ctx.measureText('Ping 999 ms · direct').width : 0 };
-  }
   let layoutKey = '';
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -223,29 +222,31 @@
     layoutKey = '';
     layout();
   }
-  // sotto la barra in alto, oppure (in orizzontale) a tutta altezza con punteggi e pulsanti ai lati:
-  // tiene la disposizione con il tavolo più grande
+  // spazio in alto per scoreboard/modo/pulsanti: misurato dal DOM, il tavolo
+  // sta sempre sotto l'HUD e non lo tocca mai
+  let hudTopCache = 0, hudTopKey = '';
+  function hudTop() {
+    if (state === 'menu' || !me) return SAFE.t + 76;
+    const key = W + 'x' + H;
+    if (key === hudTopKey && hudTopCache) return hudTopCache;
+    const r = scoreEl.getBoundingClientRect();
+    hudTopKey = key;
+    hudTopCache = Math.max(r.bottom, SAFE.t + 70) + 12;
+    return hudTopCache;
+  }
   function layout() {
-    const key = W + 'x' + H + '|' + mode + '|' + level;
+    const top = Math.round(hudTop());
+    const key = W + 'x' + H + '|' + top;
     if (key === layoutKey) return;
     layoutKey = key;
     const S = SAFE, rot = W > H * 1.05;
     const pad = 14;
     const w = (rot ? TH : TW) + pad * 2, h = (rot ? TW : TH) + pad * 2;
-    const L = hudLines();
-    const fit = (x0, y0, x1, y1) => {
-      const s = Math.min((x1 - x0) / w, (y1 - y0) / h);
-      return { s, rot, x: x0 + (x1 - x0 - w * s) / 2 + pad * s, y: y0 + (y1 - y0 - h * s) / 2 + pad * s, side: false };
-    };
-    const bottom = H - S.b - EDGE, left = S.l + EDGE, right = W - S.r - EDGE;
-    let best = fit(left, S.t + HEAD_Y + BTN_H + 8, right, bottom);
-    if (rot) {
-      const sideL = S.l + HEAD_X + Math.max(L.a, L.b) + 14, sideR = S.r + HEAD_X + Math.max(BTN_W, L.ping) + 14;
-      const side = Math.max(sideL, sideR);
-      const b = fit(side, S.t + EDGE, W - side, bottom);
-      if (b.s > best.s * 1.02) { b.side = true; best = b; }
-    }
-    view = best;
+    const x0 = S.l + EDGE, x1 = W - S.r - EDGE, y1 = H - S.b - EDGE;
+    const sc = Math.min((x1 - x0) / w, (y1 - top) / h);
+    view = { s: sc, rot, side: false,
+      x: x0 + (x1 - x0 - w * sc) / 2 + pad * sc,
+      y: top + (y1 - top - h * sc) / 2 + pad * sc };
   }
   function toScreen(x, y) {
     return view.rot ? { x: view.x + (TH - y) * view.s, y: view.y + x * view.s } : { x: view.x + x * view.s, y: view.y + y * view.s };
@@ -278,16 +279,40 @@
     else for (let i = 0; i < 5; i++) { rr(x - PW / 2 + 10 + i * 19, y + 3, 11, 3, 1.5); ctx.fill(); }
   }
 
+  // la sala del club: parete crema, pavimento in legno in basso
+  function scene() {
+    const horizon = H * 0.78;
+    let gr = ctx.createLinearGradient(0, 0, 0, horizon);
+    gr.addColorStop(0, COL.wall); gr.addColorStop(1, COL.bg);
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, horizon);
+    ctx.fillStyle = COL.floor; ctx.fillRect(0, horizon, W, H - horizon);
+    ctx.strokeStyle = 'rgba(90,60,25,.25)'; ctx.lineWidth = 1;
+    for (let i = 1; i < 5; i++) {
+      const y = horizon + (H - horizon) * i / 5;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(90,60,25,.35)'; ctx.fillRect(0, horizon - 3, W, 3);
+    // alone di luce sopra il tavolo
+    const glow = ctx.createRadialGradient(W / 2, H * 0.42, 10, W / 2, H * 0.42, Math.max(W, H) * 0.55);
+    glow.addColorStop(0, 'rgba(255,244,214,.28)'); glow.addColorStop(1, 'rgba(255,244,214,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  }
+
   function draw() {
+    syncHud();
     layout();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, W, H);
+    scene();
     tableTransform();
     // cornice e tavolo
     rr(-14, -14, TW + 28, TH + 28, 24); ctx.fillStyle = COL.frame; ctx.fill();
     rr(0, 0, TW, TH, 14); ctx.fillStyle = COL.table; ctx.fill();
     ctx.save(); rr(0, 0, TW, TH, 14); ctx.clip();
     ctx.fillStyle = COL.tableDark; ctx.fillRect(0, 0, TW, TH / 2);
+    const sheen = ctx.createLinearGradient(0, 0, TW, TH);
+    sheen.addColorStop(0, 'rgba(255,255,255,.10)'); sheen.addColorStop(0.45, 'rgba(255,255,255,0)');
+    sheen.addColorStop(1, 'rgba(0,20,50,.12)');
+    ctx.fillStyle = sheen; ctx.fillRect(0, 0, TW, TH);
     // righe bianche: bordo, linea centrale (per il doppio), rete
     ctx.strokeStyle = COL.line; ctx.lineWidth = 6;
     rr(5, 5, TW - 10, TH - 10, 10); ctx.stroke();
@@ -299,6 +324,8 @@
     // rete
     ctx.fillStyle = COL.shadow; ctx.fillRect(-8, TH / 2 - 1, TW + 16, 8);
     ctx.fillStyle = COL.net; ctx.fillRect(-8, TH / 2 - 4, TW + 16, 7);
+    ctx.fillStyle = 'rgba(20,40,70,.35)';
+    for (let nx = -4; nx < TW + 8; nx += 9) ctx.fillRect(nx, TH / 2 - 4, 2, 7);
     ctx.fillStyle = COL.muted; rr(-13, TH / 2 - 8, 9, 15, 3); ctx.fill(); rr(TW + 4, TH / 2 - 8, 9, 15, 3); ctx.fill();
 
     if (me) {
@@ -330,46 +357,51 @@
     return ['Player 1', 'Player 2'];
   }
   function hud() {
-    const nm = names();
+    // numeri grandi e tenui su ogni metà del tavolo (il punteggio vero è
+    // nello scoreboard DOM in alto al centro)
     const sc = net && !net.host ? net.view.score : score;
-    // numeri grandi e tenui su ogni metà del tavolo
     const a = toScreen(TW / 2, TH * 0.75), b = toScreen(TW / 2, TH * 0.25);
     ctx.font = '900 ' + Math.round(view.s * 150) + 'px system-ui, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(255,255,255,.16)';
     ctx.fillText(String(sc[0]), a.x, a.y); ctx.fillText(String(sc[1]), b.x, b.y);
-    const hx = SAFE.l + HEAD_X, cy = SAFE.t + HEAD_Y + BTN_H / 2;
-    const t1 = nm[0] + '  ' + sc[0];
-    ctx.font = '800 15px system-ui, sans-serif';
-    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    const c1 = COL.bg === '#f7f7fa' ? '#0b7d76' : COL.p1;           // teal più scuro sul fondo chiaro (contrasto)
-    const c2 = COL.bg === '#f7f7fa' ? '#c43d1f' : COL.p2;
-    let pingX = hx, pingY = cy + 22, pingAlign = 'left';
-    if (view.side) {
-      ctx.fillStyle = c1; ctx.fillText(t1, hx, cy - 9);
-      ctx.fillStyle = c2; ctx.fillText(nm[1] + '  ' + sc[1], hx, cy + 13);
-      pingX = W - SAFE.r - HEAD_X; pingY = SAFE.t + HEAD_Y + BTN_H + 16; pingAlign = 'right';
-    } else {
-      const w1 = ctx.measureText(t1).width, end = W - SAFE.r - HEAD_X - BTN_W - 12;
-      let two = sc[1] + '  ' + nm[1];
-      if (hx + w1 + 22 + ctx.measureText(two).width > end) two = sc[1] + '  ' + (mode === 'cpu' ? 'CPU' : mode === 'duo' ? 'P2' : nm[1]);
-      const y0 = cy - (mode === 'online' ? 7 : 0);
-      ctx.fillStyle = c1; ctx.fillText(t1, hx, y0);
-      ctx.fillStyle = c2; ctx.fillText(two, hx + w1 + 22, y0);
-      pingY = cy + 13;
-      const after = hx + w1 + 22 + ctx.measureText(two).width;   // misurato con il carattere del punteggio
-      if (mode !== 'online' && end - after > 120) {
-        ctx.fillStyle = COL.muted; ctx.font = '700 12px system-ui, sans-serif';
-        ctx.fillText('FIRST TO ' + WIN, after + 22, cy);
-      }
-    }
-    ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = pingAlign;
-    if (mode === 'online' && net && net.rtt) {
+  }
+
+  // HUD nel DOM: modalità alto-sinistra, punteggio grande alto-centro,
+  // ping mini basso-sinistra solo online. Niente pillole, niente chip.
+  let hudCache = '';
+  function syncHud() {
+    const inGame = state !== 'menu' && !!me;
+    hudMode.classList.toggle('hidden', !inGame);
+    scoreEl.classList.toggle('hidden', !inGame);
+    btnPause.classList.toggle('hidden', !inGame);
+    const ping = inGame && mode === 'online' && net && net.rtt;
+    pingEl.classList.toggle('hidden', !ping);
+    if (ping) {
       const ms = Math.round(net.rtt);
-      const lightBg = COL.bg === '#f7f7fa';    // colori più scuri sul fondo chiaro (contrasto ≥ 4.5:1)
-      ctx.fillStyle = ms <= 100 ? (lightBg ? '#17784f' : '#22a06b') : ms <= 200 ? (lightBg ? '#8a6400' : '#d39b00') : (lightBg ? '#c22f35' : '#e5484d');
-      ctx.fillText('Ping ' + ms + ' ms' + (net.direct ? ' · direct' : ''), pingX, pingY);
+      pingMs.textContent = ms + ' ms';
+      pingEl.className = ms <= 100 ? '' : ms <= 200 ? 'warn' : 'bad';
     }
+    if (!inGame) { hudCache = ''; return; }
+    const nm = names();
+    const sc = net && !net.host ? net.view.score : score;
+    const serving = net && !net.host ? net.view.serve : serveT > 0;
+    const modeName = mode === 'cpu' ? 'vs Computer' : mode === 'duo' ? '2 Players' : 'Online';
+    const modeSub = mode === 'cpu' ? LEVELS[level] + ' · drag to slide your paddle'
+      : mode === 'duo' ? 'Teal vs Coral · a finger per end'
+      : (net && net.direct ? 'Direct link · drag to slide' : 'Drag to slide your paddle');
+    const note = state === 'over' ? 'Match over'
+      : serving ? '● serve' : rally > 2 ? 'Rally ' + rally : '';
+    const key = [modeName, modeSub, nm[0], nm[1], sc[0], sc[1], note].join('|');
+    if (key === hudCache) return;
+    hudCache = key;
+    hudModeName.textContent = modeName;
+    hudModeSub.textContent = modeSub;
+    sbNameL.textContent = nm[0];
+    sbNameR.textContent = nm[1];
+    sbScoreL.textContent = sc[0];
+    sbScoreR.textContent = sc[1];
+    sbNote.textContent = note;
   }
 
   function spark(x, y, c, n) {
@@ -775,6 +807,7 @@
     if (document.querySelector('.ppl')) return; // lobby online aperta
     const onButton = e.target && e.target.tagName === 'BUTTON';
     if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
+      if (e.code === 'Escape' && fsElement()) return; // Esc esce dal fullscreen, niente pausa
       e.preventDefault();
       if (state === 'playing') pause(); else if (state === 'paused') resume();
       return;
@@ -800,9 +833,33 @@
   });
   press(ovPrimary, () => ovActions.primary && ovActions.primary());
   press(ovSecondary, () => ovActions.secondary && ovActions.secondary());
+  // ── fullscreen: pulsante rosso dentro il gioco, anche in menu ──
+  // Safari iPhone non ha il fullscreen degli elementi: pulsante nascosto.
+  // Se la richiesta viene rifiutata (iframe senza allowfullscreen) si nasconde.
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    const el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  press(btnFs, () => {
+    try {
+      let pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        const el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(() => btnFs.classList.add('hidden'));
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
   press(btnPause, () => { if (state === 'playing') pause(); else if (state === 'paused') resume(); });
   press(btnSound, () => setSound(!soundOn));
-  for (const b of [btnPause, btnSound]) b.addEventListener('pointerdown', e => e.stopPropagation());
+  for (const b of [btnPause, btnSound, btnFs]) b.addEventListener('pointerdown', e => e.stopPropagation());
 
   // online: chi resta via troppo a lungo esce dalla partita, così l'altro non resta bloccato
   let awayTimer = 0;
